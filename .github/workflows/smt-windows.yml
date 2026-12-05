@@ -157,9 +157,10 @@ jobs:
 
       - name: Build Windows x64 client
         env:
-          REPOSITORY_PUB_KEY: ${{ vars.SMT_RS_PUB_KEY }}
+          SMT_RS_PUB_KEY: ${{ vars.SMT_RS_PUB_KEY }}
+          SMT_RENDEZVOUS_SERVER: ${{ vars.SMT_RENDEZVOUS_SERVER }}
         run: |
-          if ($env:REPOSITORY_PUB_KEY) { $env:SMT_RS_PUB_KEY = $env:REPOSITORY_PUB_KEY }
+          if (-not $env:SMT_RS_PUB_KEY) { Write-Output "::warning::SMT_RS_PUB_KEY ausente. Este build usa a chave provisória." }
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           mv ./flutter/build/windows/x64/runner/Release ./rustdesk
@@ -218,9 +219,10 @@ jobs:
         shell: bash
         run: |
           sed -i '/dpiAware/d' res/manifest.xml
+          mv ./rustdesk/rustdesk.exe ./rustdesk/SMTAcessoRemoto.exe
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/SMTAcessoRemoto.exe
           popd
           mkdir -p ./dist
           mv ./target/release/rustdesk-portable-packer.exe ./dist/SMT-Acesso-Remoto-x64.exe
@@ -233,8 +235,7 @@ jobs:
       - name: Build MSI
         working-directory: res/msi
         run: |
-          Rename-Item ../../rustdesk/rustdesk.exe 'SMT Acesso Remoto.exe'
-          python preprocess.py --arp -d ../../rustdesk --app-name 'SMT Acesso Remoto' --manufacturer 'SMT Systems'
+          python preprocess.py --arp -d ../../rustdesk --app-name SMTAcessoRemoto --display-name 'SMT Acesso Remoto' --manufacturer 'SMT Systems'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Keep the upstream license and credits in the branded MSI.
           git restore -- Package/License.rtf
