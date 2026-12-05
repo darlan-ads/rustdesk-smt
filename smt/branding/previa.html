@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia visual SMT</title>
+<!--
+  Prévia estática do visual do "SMT Acesso Remoto". Abra direto do repositório
+  (arquivo local): fonte, logos e ícones são lidos dos caminhos reais do app.
+  O mock imita a tela principal do desktop; o app de verdade só se vê no build.
+-->
+<style>
+  @font-face { font-family: Poppins; font-weight: 400; src: url(../../flutter/assets/fonts/poppins/Poppins-Regular.ttf); }
+  @font-face { font-family: Poppins; font-weight: 500; src: url(../../flutter/assets/fonts/poppins/Poppins-Medium.ttf); }
+  @font-face { font-family: Poppins; font-weight: 600; src: url(../../flutter/assets/fonts/poppins/Poppins-SemiBold.ttf); }
+  @font-face { font-family: Poppins; font-weight: 700; src: url(../../flutter/assets/fonts/poppins/Poppins-Bold.ttf); }
+
+  :root {
+    --smt-50:#fcf3f3; --smt-100:#f8e4e3; --smt-200:#efcac7; --smt-300:#e2a19d; --smt-400:#d16861;
+    --smt-500:#c13d33; --smt-600:#9f2d26; --smt-700:#86241d; --smt-800:#6b1f19; --smt-900:#551b16; --smt-950:#33110f;
+    --ink-25:#f8f9fb; --ink-50:#f1f3f7; --ink-100:#edeff2; --ink-200:#d8dde3; --ink-300:#b9c0cb; --ink-400:#8591a3;
+    --ink-500:#5f6d81; --ink-600:#495465; --ink-700:#3c4553; --ink-800:#323a45; --ink-900:#262d36; --ink-950:#1b2027;
+    --fonte: Poppins, "Segoe UI", "Helvetica Neue", Roboto, "Noto Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink-50); color: var(--ink-800); font: 14px/1.5 var(--fonte); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 4px; }
+  h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 40px 0 12px; }
+  p.sub { color: var(--ink-500); margin: 0 0 8px; }
+  code { font-size: 12px; background: var(--ink-100); padding: 1px 5px; border-radius: 4px; }
+  .cartao { background: #fff; border: 1px solid var(--ink-200); border-radius: 12px; padding: 20px; }
+
+  /* Paleta */
+  .escala { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .cor { border-radius: 8px; overflow: hidden; border: 1px solid var(--ink-200); background: #fff; font-size: 11px; }
+  .cor i { display: block; height: 44px; }
+  .cor span { display: block; padding: 4px 6px; line-height: 1.35; }
+  .cor b { font-weight: 600; }
+
+  /* Tipografia */
+  .tipo div { display: flex; gap: 16px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--ink-100); }
+  .tipo small { width: 120px; flex: none; color: var(--ink-500); font-size: 12px; }
+
+  /* Mock do app */
+  .mocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(540px, 1fr)); gap: 20px; }
+  .janela { border-radius: 10px; overflow: hidden; border: 1px solid var(--ink-200); box-shadow: 0 1px 2px rgb(27 32 39 / .06), 0 8px 24px rgb(27 32 39 / .12); display: flex; flex-direction: column; height: 460px; min-width: 0; }
+  .barra { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 13px; }
+  .barra img { width: 16px; height: 16px; }
+  .barra .aba { padding: 4px 10px; border-radius: 6px; font-weight: 500; }
+  .corpo { flex: 1; display: flex; min-height: 0; }
+  .esq { width: 220px; flex: none; padding-top: 12px; }
+  .esq .logo { display: block; width: 187px; margin: 0 auto; }
+  .esq .titulo { font-size: 19px; font-weight: 500; margin: 16px 16px 0 20px; }
+  .esq .dica { font-size: 12px; line-height: 1.25; margin: 10px 16px 5px 20px; opacity: .9; }
+  .cartao-id { margin: 8px 10px 4px; padding-top: 6px; border-radius: 12px; border: 1px solid; }
+  .bloco { display: flex; gap: 7px; margin: 0 11px 0 20px; padding: 6px 0 10px; }
+  .bloco + .bloco { margin-right: 16px; }
+  .bloco .traco { width: 2px; background: var(--smt-600); margin-top: 6px; }
+  .bloco .rot { font-size: 14px; opacity: .5; }
+  .bloco .id { font-size: 22px; letter-spacing: 0; padding: 6px 0 0; }
+  .bloco .senha { font-size: 15px; padding: 8px 0 0; }
+  .dir { flex: 1; padding: 24px 22px; min-width: 0; }
+  .dir .titulo { font-size: 19px; font-weight: 500; margin: 0 0 14px; }
+  .campo { height: 44px; border-radius: 8px; display: flex; align-items: center; padding: 0 14px; font-size: 22px; letter-spacing: .02em; }
+  .campo.foco { box-shadow: 0 0 0 2px var(--smt-600) inset; }
+  .acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+  .btn { height: 36px; padding: 0 16px; border-radius: 8px; font: 500 14px var(--fonte); border: 1px solid transparent; }
+  .btn.pri { background: var(--smt-600); color: #fff; }
+  .btn.sec { background: var(--ink-50); color: var(--ink-800); border-color: var(--ink-200); }
+  .abas { display: flex; gap: 18px; margin-top: 28px; font-size: 14px; border-bottom: 1px solid; }
+  .abas span { padding: 8px 0; white-space: nowrap; }
+  .abas .ativa { font-weight: 600; box-shadow: 0 -2px 0 var(--smt-600) inset; }
+  .status { height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 14px; font-size: 12px; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: #387e18; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 16px; }
+  .chk i { width: 16px; height: 16px; border-radius: 4px; background: var(--smt-600); color: #fff; font-style: normal; font-size: 11px; display: grid; place-items: center; }
+  .tooltip { display: inline-block; margin-left: 12px; background: var(--ink-900); color: #fff; font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: 6px; }
+
+  .claro .barra { background: var(--ink-50); border-bottom: 1px solid var(--ink-200); }
+  .claro .barra .aba { background: #fff; }
+  .claro .esq { background: var(--ink-50); border-right: 1px solid var(--ink-200); }
+  .claro .cartao-id { background: #fff; border-color: var(--ink-200); }
+  .claro .dir { background: #fff; }
+  .claro .campo { background: var(--ink-50); color: var(--ink-800); }
+  .claro .abas { border-color: var(--ink-200); color: var(--ink-500); }
+  .claro .abas .ativa { color: var(--ink-900); }
+  .claro .status { background: var(--ink-50); border-top: 1px solid var(--ink-200); color: var(--ink-500); }
+
+  .escuro { color: #fff; border-color: var(--ink-800); }
+  .escuro .barra { background: var(--ink-950); border-bottom: 1px solid var(--ink-900); }
+  .escuro .barra .aba { background: var(--ink-900); }
+  .escuro .esq { background: var(--ink-900); border-right: 1px solid var(--ink-800); }
+  .escuro .cartao-id { background: var(--ink-950); border-color: var(--ink-800); }
+  .escuro .dir { background: var(--ink-950); }
+  .escuro .campo { background: var(--ink-900); color: #fff; }
+  .escuro .campo.foco { box-shadow: 0 0 0 2px var(--smt-400) inset; }
+  .escuro .btn.pri { background: var(--smt-500); }
+  .escuro .btn.sec { background: var(--ink-900); color: rgb(255 255 255 / .7); border-color: rgb(255 255 255 / .12); }
+  .escuro .abas { border-color: var(--ink-800); color: rgb(255 255 255 / .6); }
+  .escuro .abas .ativa { color: rgb(255 255 255 / .9); box-shadow: 0 -2px 0 var(--smt-400) inset; }
+  .escuro .status { background: var(--ink-900); border-top: 1px solid var(--ink-800); color: var(--ink-300); }
+  .escuro .chk i { background: var(--smt-500); }
+
+  /* Ícones */
+  .icones { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .icones figure { margin: 0; text-align: center; font-size: 11px; color: var(--ink-500); }
+  .icones .fundo { padding: 12px; border-radius: 10px; display: grid; place-items: center; min-width: 72px; min-height: 72px; }
+  .icones .fundo.c { background: #fff; border: 1px solid var(--ink-200); }
+  .icones .fundo.e { background: var(--ink-950); }
+  .icones .fundo.t { background: #9aa3b2; }
+  .pixel { image-rendering: pixelated; }
+  .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .logos div { border-radius: 12px; padding: 24px; display: grid; place-items: center; }
+  .logos img { width: 100%; max-width: 360px; }
+
+  @media (max-width: 620px) {
+    .mocks { grid-template-columns: 1fr; }
+    .janela { height: auto; }
+    .corpo { flex-direction: column; }
+    .esq { width: 100%; padding-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>SMT Acesso Remoto — prévia visual</h1>
+  <p class="sub">Tokens do smt_web aplicados ao cliente Flutter. Mock estático: as proporções seguem o código (coluna de 220 px, ID em 22 px, raio 8/12), mas o app real só se confere no build do CI.</p>
+
+  <h2>Tela principal (mock)</h2>
+  <div class="mocks">
+    <div class="janela claro">
+      <div class="barra"><img src="../../flutter/assets/icon.svg" alt=""><span class="aba">SMT Acesso Remoto</span></div>
+      <div class="corpo">
+        <div class="esq">
+          <img class="logo" src="../../flutter/assets/logo_light.png" alt="SMT Systems">
+          <div class="titulo">Seu Computador</div>
+          <div class="dica">Seu computador pode ser acessado com este ID e senha.</div>
+          <div class="cartao-id">
+            <div class="bloco"><div class="traco"></div><div><div class="rot">ID</div><div class="id">123 456 789</div></div></div>
+            <div class="bloco"><div class="traco"></div><div><div class="rot">Senha de uso único</div><div class="senha">k3v9xa</div></div></div>
+          </div>
+        </div>
+        <div class="dir">
+          <div class="titulo">Controle um Computador Remoto</div>
+          <div class="campo foco">987 654 321</div>
+          <div class="acoes"><button class="btn sec">Transferir arquivos</button><button class="btn pri">Conectar</button></div>
+          <div class="abas"><span class="ativa">Sessões recentes</span><span>Favoritos</span><span>Descoberto</span></div>
+          <span class="chk"><i>✓</i>Lembrar senha</span><span class="tooltip">Configurações</span>
+        </div>
+      </div>
+      <div class="status"><i></i>Pronto</div>
+    </div>
+
+    <div class="janela escuro">
+      <div class="barra"><img src="../../flutter/assets/icon.svg" alt=""><span class="aba">SMT Acesso Remoto</span></div>
+      <div class="corpo">
+        <div class="esq">
+          <img class="logo" src="../../flutter/assets/logo_dark.png" alt="SMT Systems">
+          <div class="titulo">Seu Computador</div>
+          <div class="dica">Seu computador pode ser acessado com este ID e senha.</div>
+          <div class="cartao-id">
+            <div class="bloco"><div class="traco"></div><div><div class="rot">ID</div><div class="id">123 456 789</div></div></div>
+            <div class="bloco"><div class="traco"></div><div><div class="rot">Senha de uso único</div><div class="senha">k3v9xa</div></div></div>
+          </div>
+        </div>
+        <div class="dir">
+          <div class="titulo">Controle um Computador Remoto</div>
+          <div class="campo foco">987 654 321</div>
+          <div class="acoes"><button class="btn sec">Transferir arquivos</button><button class="btn pri">Conectar</button></div>
+          <div class="abas"><span class="ativa">Sessões recentes</span><span>Favoritos</span><span>Descoberto</span></div>
+          <span class="chk"><i>✓</i>Lembrar senha</span>
+        </div>
+      </div>
+      <div class="status"><i></i>Pronto</div>
+    </div>
+  </div>
+
+  <h2>Logos (flutter/assets)</h2>
+  <div class="logos">
+    <div style="background:#fff;border:1px solid var(--ink-200)"><img src="../../flutter/assets/logo_light.png" alt="logo_light.png"></div>
+    <div style="background:var(--ink-950)"><img src="../../flutter/assets/logo_dark.png" alt="logo_dark.png"></div>
+  </div>
+
+  <h2>Ícones gerados</h2>
+  <div class="cartao icones">
+    <figure><div class="fundo c"><img src="../../res/128x128.png" width="64" height="64" alt=""></div>res/128x128.png (64)</figure>
+    <figure><div class="fundo e"><img src="../../res/128x128.png" width="64" height="64" alt=""></div>fundo escuro</figure>
+    <figure><div class="fundo c"><img src="../../res/32x32.png" width="32" height="32" alt=""></div>32 px</figure>
+    <figure><div class="fundo c"><img class="pixel" src="../../res/32x32.png" width="16" height="16" alt=""></div>16 px</figure>
+    <figure><div class="fundo t"><img src="../../res/mac-icon.png" width="96" height="96" alt=""></div>res/mac-icon.png (macOS)</figure>
+    <figure><div class="fundo t"><img class="pixel" src="../../res/mac-tray-dark-x2.png" width="30" height="30" alt=""></div>bandeja mac (template)</figure>
+    <figure><div class="fundo e"><img class="pixel" src="../../res/mac-tray-light-x2.png" width="24" height="24" alt=""></div>mac-tray-light</figure>
+    <figure><div class="fundo e"><img src="../../flutter/assets/icon.svg" width="48" height="48" alt=""></div>assets/icon.svg</figure>
+  </div>
+
+  <h2>Paleta</h2>
+  <div class="cartao">
+    <div class="escala" id="smt"></div>
+    <div class="escala" id="ink"></div>
+    <p class="sub">Claro: primary/acento <code>smt-600</code> (branco sobre ele 7,3:1), botão auxiliar <code>smt-500</code>, texto <code>ink-800</code> sobre <code>ink-50</code> (10,3:1), secundário <code>ink-500</code> (4,7:1).<br>
+    Escuro: fundo <code>ink-950</code>, cartões <code>ink-900</code>, primary <code>smt-400</code> (4,6:1 sobre ink-950), botões <code>smt-500</code> (texto branco 5,3:1).</p>
+  </div>
+
+  <h2>Tipografia — Poppins embutida</h2>
+  <div class="cartao tipo">
+    <div><small>24 · 600</small><span style="font-size:24px;font-weight:600">Título de página</span></div>
+    <div><small>19 · 500 (titleLarge)</small><span style="font-size:19px;font-weight:500">Seu Computador</span></div>
+    <div><small>18 · 600</small><span style="font-size:18px;font-weight:600">Título de cartão</span></div>
+    <div><small>16 · 500</small><span style="font-size:16px;font-weight:500">Rótulo de botão</span></div>
+    <div><small>14 · 400 (body)</small><span>Texto do corpo — ação, conexão, configuração, ãéíõç.</span></div>
+    <div><small>12 · 400</small><span style="font-size:12px">Legenda e dica</span></div>
+    <div><small>fallback</small><span>Русский · 中文 · العربية (vêm da fonte do sistema)</span></div>
+  </div>
+</main>
+<script>
+  const escalas = {
+    smt: [[50,'#fcf3f3'],[100,'#f8e4e3'],[200,'#efcac7'],[300,'#e2a19d'],[400,'#d16861'],[500,'#c13d33'],[600,'#9f2d26'],[700,'#86241d'],[800,'#6b1f19'],[900,'#551b16'],[950,'#33110f']],
+    ink: [[25,'#f8f9fb'],[50,'#f1f3f7'],[100,'#edeff2'],[200,'#d8dde3'],[300,'#b9c0cb'],[400,'#8591a3'],[500,'#5f6d81'],[600,'#495465'],[700,'#3c4553'],[800,'#323a45'],[900,'#262d36'],[950,'#1b2027']],
+  };
+  for (const [nome, cores] of Object.entries(escalas)) {
+    const alvo = document.getElementById(nome);
+    for (const [n, hex] of cores) {
+      const el = document.createElement('div');
+      el.className = 'cor';
+      el.innerHTML = `<i style="background:${hex}"></i><span><b>${nome}-${n}</b><br>${hex}</span>`;
+      alvo.appendChild(el);
+    }
+  }
+</script>
+</body>
+</html>
