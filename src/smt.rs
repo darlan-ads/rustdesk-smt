@@ -22,8 +22,11 @@ pub const RENDEZVOUS_SERVER: &str = env_or(
 
 /// Public key of the server (content of `id_ed25519.pub` on the VPS).
 /// Build-time override: `SMT_RS_PUB_KEY`.
-// TODO(SMT): replace SMT_PLACEHOLDER_PUBKEY once the VPS exists.
-pub const RS_PUB_KEY: &str = env_or(option_env!("SMT_RS_PUB_KEY"), "SMT_PLACEHOLDER_PUBKEY");
+// Server: VPS smt-acesso-remoto (Locaweb ZP01), generated 2026-12-05.
+pub const RS_PUB_KEY: &str = env_or(
+    option_env!("SMT_RS_PUB_KEY"),
+    "q4SGNfOHAl3JWNOcZ+rpdyD7crUpT4srQZE0yRzqbQU=",
+);
 
 /// Upstream updates come from api.rustdesk.com / github.com/rustdesk and would
 /// replace this build with stock RustDesk, so the check never runs.

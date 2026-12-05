@@ -10,7 +10,7 @@ Toda a configuração própria da SMT está num arquivo só: **`src/smt.rs`**. O
 |---|---|---|
 | Servidor de ID (hbbs) | `acesso.smtsystems.com.br` (porta 21116) | `src/smt.rs` → `RENDEZVOUS_SERVER` |
 | Servidor de relay (hbbr) | `acesso.smtsystems.com.br` (porta 21117) | mesmo valor de `RENDEZVOUS_SERVER` |
-| Chave pública do servidor | **`SMT_PLACEHOLDER_PUBKEY`** (provisório) | `src/smt.rs` → `RS_PUB_KEY` |
+| Chave pública do servidor | `q4SGNfOHAl3JWNOcZ+rpdyD7crUpT4srQZE0yRzqbQU=` (VPS smt-acesso-remoto) | `src/smt.rs` → `RS_PUB_KEY` |
 | Servidor de API | nenhum (desligado) | `src/smt.rs` → `register-device = N` |
 
 ### Como funciona
