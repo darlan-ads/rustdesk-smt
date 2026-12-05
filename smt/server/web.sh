@@ -60,6 +60,12 @@ server {
         proxy_send_timeout 1h;
     }
 
+    # Sem servidor de API (sem Server Pro): o cliente com WebSocket deriva
+    # https://<domínio>/api e faz heartbeat; 404 diz que não há API.
+    location /api/ {
+        return 404;
+    }
+
     location / {
         default_type text/plain;
         return 200 "SMT Acesso Remoto\n";
