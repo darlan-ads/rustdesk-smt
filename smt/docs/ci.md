@@ -57,6 +57,28 @@ O Xcode compila o produto original para preservar o módulo Swift usado pelo men
 
 Os dois builds usam os padrões de servidor e chave pública de `src/smt.rs`, com as mesmas variáveis opcionais do Windows. O CI confere a arquitetura do app e do serviço, compara o ícone com `flutter/macos/Runner/AppIcon.icns`, verifica a assinatura e executa o cliente com `--version`. A bandeja usa `res/mac-tray-dark-x2.png` como imagem de modelo do macOS. Ao atualizar o upstream, confira a matriz de `build-for-macOS` e as duas variantes de `bridge.yml`. Apple Silicon usa Flutter 3.44.9 e ScreenCaptureKit. Intel usa Flutter 3.24.5.
 
+## Linux x86_64
+
+Em **Actions → SMT Acesso Remoto Linux x86_64 → Run workflow**, escolha a branch. Baixe o artifact **SMT-Acesso-Remoto-Linux-x86_64** e extraia o ZIP. Uma tag `smt-v*` anexa o arquivo `SMT-Acesso-Remoto-x86_64.deb` à Release. O pacote sai sem assinatura. As variáveis de repositório `SMT_RS_PUB_KEY` e `SMT_RENDEZVOUS_SERVER` sobrescrevem os valores compilados de `src/smt.rs`.
+
+### Instalação e homologação
+
+Em um desktop amd64 com systemd (Ubuntu 22.04+ ou Debian 12), revise a proposta do APT. O pacote declara conflito com o RustDesk oficial e com `rustdesk-unattended-wayland`. A instalação pode remover a versão existente e interromper o acesso remoto que ela fornece. Faça essa troca com acesso local ou outro canal de administração.
+
+```sh
+sudo apt install ./SMT-Acesso-Remoto-x86_64.deb
+systemctl is-enabled smtacessoremoto
+systemctl is-active smtacessoremoto
+```
+
+Abra **SMT Acesso Remoto** pelo menu. Confira o ID e o status **Pronto**, a ausência da opção de trocar o servidor em Configurações → Rede e a conexão a partir de outro cliente SMT. Em X11, teste captura, mouse e teclado. Em Wayland, o compositor pode solicitar a escolha da tela e autorização para compartilhamento e controle pelo portal. Teste também após novo login. Acesso à tela de login e acesso sem interação dependem do compositor e do método de captura. Use uma sessão Xorg para homologar esses cenários separadamente.
+
+Para diagnosticar o serviço, use `journalctl -u smtacessoremoto -b`. Para desinstalar, execute `sudo apt remove smtacessoremoto`. A opção `sudo apt purge smtacessoremoto` remove também a configuração de root. Os perfis dos usuários em `~/.config/smtacessoremoto` são preservados.
+
+### Empacotamento
+
+O build roda nativamente no Ubuntu 22.04, a versão mínima de Ubuntu do pacote. Usa o bridge do Flutter 3.22.3 e compila com Flutter 3.24.5 e Rust 1.75, com os recursos do job x86_64 de `flutter-build.yml`. O CI instala o pacote em contêineres Ubuntu 22.04 e Debian 12, confere a versão do executável e testa a remoção. No runner Ubuntu, o CI também verifica a unidade systemd habilitada, o executável do serviço ativo e a desinstalação. Menu, permissões de captura, reinício da máquina e conexão precisam de homologação em desktop real. AppImage exige adaptar a receita que referencia os caminhos do RustDesk. AppImage, ARM64, RPM e Flatpak ficam pendentes.
+
 ## Workflows herdados
 
 Para manter apenas o build SMT automático, o administrador pode executar o bloco abaixo depois de habilitar Actions no fork. Ele desativa os agendamentos, os builds de tags do upstream e as verificações em pushes e PRs.
