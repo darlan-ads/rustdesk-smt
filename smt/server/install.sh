@@ -66,6 +66,9 @@ for service in hbbs hbbr; do
     if [[ $service == hbbs ]]; then args+=" -r $domain:21117"; fi
     cat > "$dir/50-smt.conf" <<EOF
 [Unit]
+# O hbbs resolve o domínio do relay (-r) só ao iniciar: espera a rede e o DNS.
+Wants=network-online.target
+After=network-online.target nss-lookup.target
 ConditionPathExists=$data/id_ed25519
 ConditionPathExists=$data/id_ed25519.pub
 
@@ -111,6 +114,16 @@ for file in "$data"/id_ed25519{,.pub} "$data"/db_v2.sqlite3*; do
     chmod 0600 "$file"
 done
 
+# Na Locaweb Cloud, o DNS padrão da VM é o roteador virtual da rede (dnsmasq),
+# que guarda respostas negativas por até 1 h: um registro A recém-criado fica
+# "inexistente" e o hbbs sobe sem relay. Usa os resolvedores públicos da
+# Locaweb (DNS_SERVERS, vazio para não mexer).
+dns_servers=${DNS_SERVERS-186.202.26.26 186.202.27.27}
+if [[ -n $dns_servers && -d /run/systemd/resolve ]]; then
+    install -d /etc/systemd/resolved.conf.d
+    printf '[Resolve]\nDNS=%s\nFallbackDNS=8.8.8.8 1.1.1.1\nDomains=~.\n' "$dns_servers" > /etc/systemd/resolved.conf.d/50-smt.conf
+    systemctl restart systemd-resolved
+fi
 install -d /etc/systemd/journald.conf.d
 cat > /etc/systemd/journald.conf.d/50-smt.conf <<'EOF'
 [Journal]
