@@ -131,8 +131,13 @@ extension SmtThemeData on ThemeData {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: (elevatedButtonTheme.style ?? const ButtonStyle()).copyWith(
           elevation: const MaterialStatePropertyAll(0.0),
+          // Desabilitado continua com a cor do upstream.
           backgroundColor: dark
-              ? const MaterialStatePropertyAll(SmtColors.smt500)
+              ? MaterialStateProperty.resolveWith((states) =>
+                  states.contains(MaterialState.disabled)
+                      ? elevatedButtonTheme.style?.backgroundColor
+                          ?.resolve(states)
+                      : SmtColors.smt500)
               : null,
         ),
       ),
