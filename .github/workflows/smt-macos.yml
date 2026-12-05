@@ -45,7 +45,6 @@ jobs:
         run: brew install llvm pkg-config
 
       - name: Install NASM
-        if: matrix.arch == 'x86_64'
         run: |
           # Install NASM 2.16.x from official release.
           # Do NOT use `brew install nasm` which installs NASM 3.x.
