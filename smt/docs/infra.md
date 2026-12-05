@@ -20,13 +20,18 @@ Criada em 05/12/2026.
 |---|---|---|
 | 0.0.0.0/0 | TCP | 21115–21117 |
 | 0.0.0.0/0 | UDP | 21116 |
+| 0.0.0.0/0 | TCP | 80, 443 (nginx: Let's Encrypt e acesso pelo navegador) |
 | IP do administrador (/32) | TCP | 22 (SSH; veja o IP liberado no painel) |
 
 Se o IP de quem administra mudar, atualize a regra da porta 22 no painel: **Rede → Endereços IP públicos → 191.252.231.176 → Firewall**. Dentro da VM, o `ufw` libera 22 de qualquer origem, porque quem restringe é o painel.
 
 ## Encaminhamento de portas (191.252.231.176 → 10.1.1.103)
 
-TCP 22, TCP 21115–21117 e UDP 21116, sempre na mesma porta.
+TCP 22, 80, 443, TCP 21115–21117 e UDP 21116, sempre na mesma porta.
+
+## Acesso pelo navegador
+
+`smt/server/web.sh` instala o nginx com certificado Let's Encrypt de `acesso.smtsystems.com.br`, renovado sozinho pelo `certbot.timer`. Ele publica `wss://acesso.smtsystems.com.br/ws/id` (hbbs 21118) e `/ws/relay` (hbbr 21119). As portas 21118 e 21119 continuam fechadas no `ufw`.
 
 ## Backup
 
