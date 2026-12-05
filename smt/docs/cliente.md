@@ -55,6 +55,8 @@ São usados dois nomes:
 | Técnico (`APP_NAME`) | `SMTAcessoRemoto` | pasta de configuração e de logs, nome do serviço do Windows, pasta em `Program Files`, nome do `.exe` instalado, chaves de registro, regra de firewall, IPC/mutex, esquema de link `smtacessoremoto://`, atalhos do Menu Iniciar/Área de Trabalho, "Programas e Recursos" |
 | Exibido (`DISPLAY_NAME`) | `SMT Acesso Remoto` | título das janelas, todos os textos traduzidos (cada "RustDesk" vira "SMT Acesso Remoto"), dica do ícone da bandeja, "Sobre SMT Acesso Remoto" |
 
+No MSI do fork, “Aplicativos instalados” e os atalhos de abertura também exibem **SMT Acesso Remoto**. O instalador próprio do EXE usa o nome técnico nesses locais. Consulte [Build Windows x64](ci.md).
+
 **Por que não usar "SMT Acesso Remoto" em tudo:** o instalador do RustDesk recusa nomes com espaço (`validate_install_app_name` em `src/platform/mod.rs` aceita só letras, números, `-` e `_`), e os scripts do Windows usam o nome sem aspas (`sc create {app_name} …`). Com espaço, o serviço não seria criado.
 
 Consequências:

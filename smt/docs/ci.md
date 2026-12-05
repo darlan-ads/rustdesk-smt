@@ -17,9 +17,13 @@ Reserve cerca de **1 a 3 horas** por execução fria, estimativa ainda sem medi�
 
 Ao atualizar o RustDesk, compare o job Windows x64 com `build-for-windows-flutter` em `flutter-build.yml` e a geração do bridge com a variante Flutter 3.22.3 em `bridge.yml`. O fork usa somente essa variante e chama o workflow do auxiliar de janela com `platform: x64`. O cliente usa Flutter 3.24.5, Rust 1.75, LLVM 15.0.6 e o commit de vcpkg fixado no YAML. O primeiro run verifica na prática a imagem Windows, a resolução dos pacotes e os downloads do engine e dos drivers. Mudanças no conteúdo dos ZIPs com SHA-256 fixado exigem revisar o novo conteúdo antes de atualizar o hash.
 
-O servidor e a chave padrão vêm da revisão compilada. Se essa revisão aceitar a variável de compilação `SMT_RS_PUB_KEY`, configure **Settings → Secrets and variables → Actions → Variables → SMT_RS_PUB_KEY** com o conteúdo de `id_ed25519.pub`. O workflow só repassa a variável quando preenchida.
+Em **Settings → Secrets and variables → Actions → Variables**, configure `SMT_RS_PUB_KEY` com o conteúdo de `id_ed25519.pub` do servidor. Para apontar um build a outro servidor de ID e relay, defina também `SMT_RENDEZVOUS_SERVER`. O Cargo herda essas variáveis de `build.py` e o Rust incorpora os valores ao cliente. Se estiverem vazias, o build usa os padrões de `src/smt.rs`. Com a chave provisória, o workflow emite um aviso e os pacotes servem para testar a instalação. A conexão ao servidor exige a chave pública correta.
 
-Para homologar, baixe os dois arquivos de um run manual, abra o EXE em Windows x64 e instale o MSI em uma VM limpa. Confira a identidade do produto, o serviço **SMT Acesso Remoto** e a conexão ao servidor SMT com a chave definitiva antes de publicar a tag.
+Para homologar um run manual em Windows x64:
+
+1. Abra `SMT-Acesso-Remoto-x64.exe`. O portátil extrai e executa `%LOCALAPPDATA%\smtacessoremoto\SMTAcessoRemoto.exe`. O nome distribuído pode ser usado como está e não contém configuração de servidor.
+2. Instale o MSI em uma VM limpa. Confira **SMT Acesso Remoto** em Aplicativos instalados e nos atalhos de abertura. O serviço `SMTAcessoRemoto` deve executar `C:\Program Files\SMTAcessoRemoto\SMTAcessoRemoto.exe`. A inicialização automática usa o atalho técnico `SMTAcessoRemoto Tray.lnk`.
+3. Confira a conexão ao servidor SMT com a chave definitiva e teste a desinstalação antes de publicar a tag.
 
 ## Workflows herdados
 
